@@ -1,0 +1,28 @@
+name: "💡 Mejora o sugerencia"
+description: "Propón una mejora para las simulaciones, el sitio o la metodología."
+title: "[Mejora] "
+labels: ["mejora"]
+body:
+  - type: dropdown
+    id: ambito
+    attributes:
+      label: Ámbito
+      options:
+        - Simulación (virus, incendio, conciencia, redes)
+        - Sitio web (navegación, accesibilidad, idioma)
+        - Metodología o fuentes
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: "¿Qué propones y por qué? Si aplica, indica parámetros o valores esperados."
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: "Capturas, referencias al capítulo 3 o ejemplos (opcional)."

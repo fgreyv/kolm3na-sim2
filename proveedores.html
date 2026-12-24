@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier cascades · Kolm3na Sim 2</title>
+<meta name="description" content="Third-party risk as a network: critical suppliers, cascade contagion, dependence of critical processes and what audits, redundancy and monitoring buy.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta name="theme-color" content="#0b0f14">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kolm3na <span>Sim 2</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="inversion.html" data-i18n="nav.inv">Investment</a>
+      <a href="recuperacion.html" data-i18n="nav.rec">Recovery</a>
+      <a href="proveedores.html" aria-current="page" data-i18n="nav.sup">Suppliers</a>
+      <a href="soc.html" data-i18n="nav.soc">SOC</a>
+      <a href="comite.html" data-i18n="nav.board">Board brief</a>
+      <a href="metodologia.html" data-i18n="nav.method">Methodology</a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 data-i18n="sup.h1">Supplier cascades: the risk that enters through a third party</h1>
+    <p class="lead" data-i18n="sup.lead">Suppliers depend on each other. A failure does not stay in one vendor: it travels along the dependency graph until it reaches the critical processes of the company. Audits make failures less likely; redundancy, less contagious; both together change the shape of the year.</p>
+
+    <div class="benefit">
+      <strong data-i18n="sup.benefit.t">Benefit for the CISO</strong>
+      <ul>
+        <li data-i18n="sup.benefit.1">Leave the spreadsheet of 200 suppliers and focus on the ones that can really stop the business: the model ranks them by degree and marks them as critical.</li>
+        <li data-i18n="sup.benefit.2">Put a number on redundancy: each 25% of critical suppliers with a second source cuts the probability of an affected process from X to Y.</li>
+        <li data-i18n="sup.benefit.3">Sustain the third-party programme budget (audits, monitoring, contractual clauses) before the board as probability and expected loss, not as a checklist.</li>
+      </ul>
+    </div>
+
+    <div class="sim">
+      <section class="panel controls" aria-label="Controls">
+        <label for="s-n"><span data-i18n="sup.n">Suppliers in the network</span> <output id="o-n">40</output></label>
+        <input type="range" id="s-n" min="15" max="80" step="5" value="40">
+
+        <label for="s-crit"><span data-i18n="sup.crit">Critical suppliers share</span> <output id="o-crit">15%</output></label>
+        <input type="range" id="s-crit" min="5" max="40" step="5" value="15">
+
+        <label for="s-proc"><span data-i18n="sup.proc">Critical processes</span> <output id="o-proc">6</output></label>
+        <input type="range" id="s-proc" min="3" max="10" step="1" value="6">
+
+        <label for="s-audits"><span data-i18n="sup.audits">Audit coverage (reduces failure)</span> <output id="o-audits">0%</output></label>
+        <input type="range" id="s-audits" min="0" max="100" step="10" value="0">
+
+        <label for="s-red"><span data-i18n="sup.red">Redundancy on critical suppliers</span> <output id="o-red">0%</output></label>
+        <input type="range" id="s-red" min="0" max="100" step="10" value="0">
+
+        <label for="s-casc"><span data-i18n="sup.casc">Cascade probability per dependency</span> <output id="o-casc">25%</output></label>
+        <input type="range" id="s-casc" min="0" max="60" step="5" value="25">
+
+        <label for="s-seed"><span data-i18n="ctrl.seed">Seed</span> <output id="o-seed">21</output></label>
+        <input type="range" id="s-seed" min="1" max="99" step="1" value="21">
+
+        <p class="preset-title small muted" data-i18n="preset.title">Scenarios</p>
+        <div class="presets">
+          <button type="button" class="btn preset" data-preset="base" data-i18n="sup.preset.base">Exposed</button>
+          <button type="button" class="btn preset" data-preset="audit" data-i18n="sup.preset.audit">Audited</button>
+          <button type="button" class="btn preset" data-preset="red" data-i18n="sup.preset.red">Redundant</button>
+          <button type="button" class="btn preset" data-preset="both" data-i18n="sup.preset.both">Audits + redundancy</button>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn primary" id="btn-run" data-i18n="btn.run">Run</button>
+          <button type="button" class="btn" id="btn-year" data-i18n="sup.btn.year">Simulate one year</button>
+          <button type="button" class="btn" id="btn-csv" data-i18n="btn.csv">Download CSV</button>
+          <button type="button" class="btn" id="btn-png" data-i18n="btn.png">Download PNG</button>
+        </div>
+        <p class="status" id="status"></p>
+      </section>
+
+      <div>
+        <div class="panel">
+          <canvas id="net" class="net" role="img" aria-label="Supplier network"></canvas>
+          <div class="legend">
+            <span><i style="background:#e0a83a"></i><span data-i18n="sup.lg.crit">Critical</span></span>
+            <span><i style="background:#3aa0e0"></i><span data-i18n="sup.lg.high">High</span></span>
+            <span><i style="background:#556273"></i><span data-i18n="sup.lg.med">Medium</span></span>
+            <span><i style="background:#e05a4f"></i><span data-i18n="sup.lg.fail">Failed (sample year)</span></span>
+            <span><i style="background:#47c07a"></i><span data-i18n="sup.lg.proc">Process down</span></span>
+          </div>
+          <p class="note" id="year-out" aria-live="polite"></p>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <div class="metrics kpi">
+            <div class="metric"><span data-i18n="sup.m.down">Processes down per year (mean)</span><b id="m-down">—</b></div>
+            <div class="metric"><span data-i18n="sup.m.p90">Processes down p90</span><b id="m-p90">—</b></div>
+            <div class="metric"><span data-i18n="sup.m.any">Probability of any stoppage</span><b id="m-any">—</b></div>
+            <div class="metric"><span data-i18n="sup.m.loss">Expected annual loss</span><b id="m-loss">—</b></div>
+            <div class="metric"><span data-i18n="sup.m.p95">Loss p95</span><b id="m-p95">—</b></div>
+          </div>
+        </div>
+        <div class="panel chartbox" style="margin-top:12px">
+          <canvas id="chart-red" role="img" aria-label="Probability of stoppage by redundancy level"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <h2 data-i18n="sup.how">How to read it</h2>
+    <p data-i18n-html="sup.how.p">The network is generated with a Barabási–Albert process: most suppliers have few dependencies and a few act as hubs. The <strong>orange</strong> nodes (highest degree) are the critical ones: each of them serves one or two critical processes of the company. Every year each supplier fails with probability 5% (critical), 3% (high) or 1.2% (medium), reduced by up to 40% with full audit coverage; a failure propagates to each neighbour with the cascade probability. A critical process stops if one of its suppliers fails and it has no second source. The bar chart on the right recalculates the probability of any stoppage for redundancy levels 0/25/50/75/100%.</p>
+    <p class="note" data-i18n="sup.note">Losses assume 12 hours of stoppage per process at US$ 15,000/hour (illustrative). Structural risk and propagation are the point; calibrate suppliers, tiers and probabilities with the client&#39;s inventory.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2025–2026 Freddy V. Grey · <span data-i18n="footer.license">Text and code: CC BY-NC-SA 4.0</span> ·
+      <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/" data-i18n="footer.book">Book</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-atlas/" data-i18n="footer.atlas">Atlas K</a></p>
+  </div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/proveedores.js"></script>
+</body>
+</html>

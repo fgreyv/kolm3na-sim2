@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board brief · Kolm3na Sim 2</title>
+<meta name="description" content="From diagnosis to decision: the five-minute board script built from the models, with exposure, reduction, residual risk, return per dollar and what happens if nothing is decided.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta name="theme-color" content="#0b0f14">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kolm3na <span>Sim 2</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="inversion.html" data-i18n="nav.inv">Investment</a>
+      <a href="recuperacion.html" data-i18n="nav.rec">Recovery</a>
+      <a href="proveedores.html" data-i18n="nav.sup">Suppliers</a>
+      <a href="soc.html" data-i18n="nav.soc">SOC</a>
+      <a href="comite.html" aria-current="page" data-i18n="nav.board">Board brief</a>
+      <a href="metodologia.html" data-i18n="nav.method">Methodology</a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 data-i18n="com.h1">Board brief: from diagnosis to decision in five minutes</h1>
+    <p class="lead" data-i18n="com.lead">Put your company&#39;s three numbers in — annual exposure, security budget and cost of an hour of downtime — and this page builds the summary the board needs to decide.</p>
+
+    <div class="sim">
+      <section class="panel controls" aria-label="Company numbers">
+        <label for="b-ale"><span data-i18n="com.ale">Expected annual loss (US$ M)</span> <output id="o-ale">2.0</output></label>
+        <input type="range" id="b-ale" min="0.2" max="12" step="0.1" value="2">
+
+        <label for="b-budget"><span data-i18n="com.budget">Annual security budget (US$ k)</span> <output id="o-budget">300</output></label>
+        <input type="range" id="b-budget" min="40" max="800" step="10" value="300">
+
+        <label for="b-cph"><span data-i18n="com.cph">Cost per hour of downtime (US$ k)</span> <output id="o-cph">25</output></label>
+        <input type="range" id="b-cph" min="1" max="120" step="1" value="25">
+
+        <div class="btns">
+          <button type="button" class="btn primary" id="btn-run" data-i18n="btn.run">Run</button>
+          <button type="button" class="btn" id="btn-json" data-i18n="com.json">Download JSON</button>
+          <button type="button" class="btn" id="btn-print" data-i18n="com.print">Print / PDF</button>
+        </div>
+        <p class="status" id="status"></p>
+      </section>
+
+      <div>
+        <div class="panel">
+          <h2 style="margin-top:0" data-i18n="com.kpi.h">Executive summary</h2>
+          <div class="metrics kpi">
+            <div class="metric"><span data-i18n="com.k.ale">Exposure today</span><b id="k-ale">—</b></div>
+            <div class="metric"><span data-i18n="com.k.red">Reduction with recommended portfolio</span><b id="k-red">—</b></div>
+            <div class="metric"><span data-i18n="com.k.resid">Residual risk</span><b id="k-resid">—</b></div>
+            <div class="metric"><span data-i18n="com.k.ret">Return per $1</span><b id="k-ret">—</b></div>
+            <div class="metric"><span data-i18n="com.k.cost">Portfolio cost</span><b id="k-cost">—</b></div>
+            <div class="metric"><span data-i18n="com.k.v95">VaR 95% today → residual</span><b id="k-v95">—</b></div>
+          </div>
+          <p class="note" id="com-summary" style="margin-top:10px"></p>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <h2 style="margin-top:0" data-i18n="com.ops.h">What the other models add</h2>
+          <div class="tblwrap">
+            <table class="data" id="tbl-ops">
+              <thead><tr>
+                <th scope="col" data-i18n="com.th.model">Model</th>
+                <th scope="col" data-i18n="com.th.today">Today</th>
+                <th scope="col" data-i18n="com.th.imp">With improvements</th>
+                <th scope="col" data-i18n="com.th.msg">Message for the board</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 data-i18n="com.script.h">The five-minute script</h2>
+    <ol class="steps" id="script">
+      <li data-i18n-html="com.script.1"><strong>Exposure.</strong> «Today we estimate an expected annual loss of US$ X: frequency times average impact. The 95% worst case is US$ Y.»</li>
+      <li data-i18n-html="com.script.2"><strong>Where the money works.</strong> «With the current budget the model selects N controls that reduce the exposure by Z% and leave a residual risk of US$ R; each dollar invested returns US$ Q in avoided loss.»</li>
+      <li data-i18n-html="com.script.3"><strong>What happens if nothing is decided.</strong> «Without the portfolio, the probability of losing more than US$ W in a year is P%; with it, it drops to P2%.»</li>
+      <li data-i18n-html="com.script.4"><strong>What is requested.</strong> «Approve the budget and its order of priority; the list of controls and dates is in the annex.»</li>
+      <li data-i18n-html="com.script.5"><strong>How it will be measured.</strong> «We will report quarterly on the same indicators: residual risk, recovery time, supplier exposure and waiting time of the SOC.»</li>
+    </ol>
+
+    <h2 data-i18n="com.dec.h">Which decision each module enables</h2>
+    <div class="tblwrap">
+      <table class="data" id="tbl-dec">
+        <thead><tr>
+          <th scope="col" data-i18n="com.th.question">Question the CISO answers</th>
+          <th scope="col" data-i18n="com.th.module">Module</th>
+          <th scope="col" data-i18n="com.th.output">Deliverable</th>
+        </tr></thead>
+        <tbody>
+          <tr><td data-i18n="com.dec.q1">Where does every dollar reduce risk the most?</td><td><a href="inversion.html" data-i18n="nav.inv">Investment</a></td><td data-i18n="com.dec.o1">Prioritised portfolio, residual risk curve, VaR 95%</td></tr>
+          <tr><td data-i18n="com.dec.q2">What does an hour of downtime cost and how much does the tail drop?</td><td><a href="recuperacion.html" data-i18n="nav.rec">Recovery</a></td><td data-i18n="com.dec.o2">p95 loss, downtime p90, backup success probability</td></tr>
+          <tr><td data-i18n="com.dec.q3">Which supplier can stop the business and how much does redundancy buy?</td><td><a href="proveedores.html" data-i18n="nav.sup">Suppliers</a></td><td data-i18n="com.dec.o3">Critical suppliers, probability of stoppage, redundancy curve</td></tr>
+          <tr><td data-i18n="com.dec.q4">How many analysts and how much automation does the SOC need?</td><td><a href="soc.html" data-i18n="nav.soc">SOC</a></td><td data-i18n="com.dec.o4">Waiting time, utilisation, cost per alert, breaking point</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="servicio" data-i18n="com.serv.h">From the model to the engagement</h2>
+    <p data-i18n-html="com.serv.p">For an independent consultant, an internal CISO or a security leader who needs to install a conversation about priorities: the lab is the common ground where the technical team and the board look at the same numbers. A possible sequence:</p>
+    <ol class="steps">
+      <li data-i18n-html="com.serv.1"><strong>Data workshop (90 min).</strong> Annual exposure and its frequency, security budget, cost per hour of downtime, alert volume and analyst capacity, critical suppliers and processes.</li>
+      <li data-i18n-html="com.serv.2"><strong>Calibration.</strong> Replace the illustrative parameters with the client&#39;s numbers; keep assumptions visible (this lab publishes every formula).</li>
+      <li data-i18n-html="com.serv.3"><strong>Portfolio and scenarios.</strong> Run the four models: what to fund first, what happens without it, what the tail looks like on the recovery side, the supplier and SOC fronts.</li>
+      <li data-i18n-html="com.serv.4"><strong>Business case.</strong> Take the five-minute script and the summary of this page to the steering committee or the board.</li>
+      <li data-i18n-html="com.serv.5"><strong>Follow-up.</strong> Quarterly re-run with the same indicators; the model becomes the dashboard of the service.</li>
+    </ol>
+    <p class="note" data-i18n-html="com.serv.note">Everything runs in the browser and nothing leaves the page: the client&#39;s figures can be changed without sending them anywhere. Educational models, not an audit or a guarantee.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2025–2026 Freddy V. Grey · <span data-i18n="footer.license">Text and code: CC BY-NC-SA 4.0</span> ·
+      <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/" data-i18n="footer.book">Book</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-atlas/" data-i18n="footer.atlas">Atlas K</a></p>
+  </div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/comite.js"></script>
+</body>
+</html>

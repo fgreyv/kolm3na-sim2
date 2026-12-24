@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology · Kolm3na Sim 2</title>
+<meta name="description" content="What each decision model implements, its formulas, its assumptions and its limits.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta name="theme-color" content="#0b0f14">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kolm3na <span>Sim 2</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="inversion.html" data-i18n="nav.inv">Investment</a>
+      <a href="recuperacion.html" data-i18n="nav.rec">Recovery</a>
+      <a href="proveedores.html" data-i18n="nav.sup">Suppliers</a>
+      <a href="soc.html" data-i18n="nav.soc">SOC</a>
+      <a href="comite.html" data-i18n="nav.board">Board brief</a>
+      <a href="metodologia.html" aria-current="page" data-i18n="nav.method">Methodology</a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 data-i18n="method.h1">Methodology, formulas and limits</h1>
+    <p class="lead" data-i18n-html="method.lead">Kolm3na Sim 2 applies the same premise as chapter 3 of <em>Más Carbono, Menos Silicio</em> — the organisation is a complex system that can be explored with simulations — to five management decisions. Every model is deterministic given its seed, has no dependencies and runs entirely in the browser.</p>
+
+    <h2 data-i18n="method.m1.h">1. Control portfolio</h2>
+    <p data-i18n-html="method.m1.p">Exposure <code>ALE₀ = λ · L₀</code> (incidents per year times average loss). Each control <code>i</code> has an annual cost <code>cᵢ</code> and a reduction <code>rᵢ</code>; reductions combine multiplicatively: <code>factor = Π (1 − rᵢ)</code> and <code>residual = ALE₀ · factor</code>. The optimal portfolio under a budget maximises <code>1 − factor</code> with <code>Σ cᵢ ≤ budget</code>, found by exact enumeration (14 controls → 16,384 combinations). The annual loss distribution is Monte Carlo: number of incidents ~ Poisson(λ), each severity ~ Lognormal with mean <code>L₀</code> and σ = 1.0; 3,000 simulated years give the mean and VaR 95%. Return per dollar = <code>reduction / spend</code>. Costs (US$ 25k–160k per year) and reductions (10%–45%) are illustrative and must be calibrated with the client.</p>
+
+    <h2 data-i18n="method.m2.h">2. Recovery time</h2>
+    <p data-i18n-html="method.m2.p">Each of 3,000 simulated incidents draws: detection <code>MTTD</code>, containment and restoration times (lognormal variability around the base values, with a 55% reduction in restoration when drills cover the scenario). The backup serves with probability <code>0.55 + 0.40·drills + 0.05·immutable</code>; if it serves, restoration is <code>base·(1 − 0.55·drills)</code> and data loss is uniform between 0 and half the backup interval (RPO); if it does not serve, restoration is 2.5× the base time and data loss is 48 hours. Without immutability, ransomware is paid with probability 0.35, adding 24 hours of downtime and the ransom demand. Loss = <code>downtime · cost/hour + RPO · cost/hour · 0.15 + ransom</code>. The <code>p95</code> and <code>p90</code> come from the simulated sample.</p>
+
+    <h2 data-i18n="method.m3.h">3. Supplier cascades</h2>
+    <p data-i18n-html="method.m3.p">The supplier network is generated with a Barabási–Albert process (m = 2) from the seed; the highest-degree suppliers become critical and are assigned one or two of the company&#39;s critical processes. Every simulated year (800 repetitions) each supplier fails with probability 5% (critical), 3% (high) or 1.2% (medium), reduced by up to 40% with full audit coverage; failures propagate to neighbours with probability <code>cascade · (1 − 0.15·audits)</code>. A critical process stops if one of its suppliers fails and a redundancy draw (probability = redundancy coverage) does not cover it. Loss assumes 12 hours of stoppage per process at US$ 15,000/hour. The network inset shows the structure; «simulate one year» draws a single sample with the displayed seed and successive draws.</p>
+
+    <h2 data-i18n="method.m4.h">4. SOC capacity</h2>
+    <p data-i18n-html="method.m4.p">Queue M/M/c with exponential arrivals and service: alerts per hour <code>λ = alerts/day · (1 − automated) / 24</code>, capacity per analyst <code>μ = 60 / minutes per alert</code>, traffic <code>a = λ/μ</code>, utilisation <code>ρ = a/c</code>. If <code>ρ ≥ 1</code> the queue is unstable. For <code>ρ &lt; 1</code> the Erlang C formula gives the probability of waiting; <code>Wq = C(c,a) / (cμ − λ)</code>, <code>MTTR = Wq + 1/μ</code>, <code>Lq = λ·Wq</code>. Team cost = analysts per shift × shifts × annual cost per analyst. Automation reduces the arrival rate that reaches the analysts (the remaining alerts keep their handling time). The chart caps waiting times at 240 minutes: a bar at the top means the queue is saturated.</p>
+
+    <h2 data-i18n="method.limits.h">5. Limits and honest use</h2>
+    <p data-i18n-html="method.limits.p">These are management models, not predictions: the numbers depend on the parameters and the assumptions are simplifications (independence, exponential service, single-tier SOC, illustrative costs). They are useful to structure a conversation, make assumptions explicit and compare scenarios on the same basis. Each page publishes its formulas and lets the reader change every parameter; the seed makes each result reproducible. No data leaves the browser, there are no external calls and no personal data are collected. They do not replace a risk assessment, an audit or the CISO&#39;s judgement.</p>
+
+    <h2 data-i18n="method.links.h">6. Connection with the book and the Atlas</h2>
+    <p data-i18n-html="method.links.p">The book (<em>Más Carbono, Menos Silicio. Cuaderno uno: Modelo Kolm3na</em>, Freddy V. Grey) develops the complexity, multi-agent simulation and network view of organisations. <a href="https://fgreyv.github.io/kolm3na-sim/">Kolm3na Sim</a> contains the original chapter 3 simulations (virus, fire, awareness, networks, digital twin); <a href="https://fgreyv.github.io/kolm3na-atlas/">Atlas K</a> publishes country-level indicators (KCRCI, OSINT, infrastructure); this lab crosses the bridge between both and the CISO&#39;s budget, recovery, supplier and SOC decisions. <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/">Book site</a>.</p>
+
+    <h2 data-i18n="method.lic.h">7. Licence and credits</h2>
+    <p data-i18n-html="method.lic.p">© 2025–2026 Freddy V. Grey. Text and code: CC BY-NC-SA 4.0. Built as static HTML/CSS/JS without external libraries; charts on canvas; tests in Node and Playwright. Code in <a href="https://github.com/fgreyv/kolm3na-sim2">github.com/fgreyv/kolm3na-sim2</a>.</p>
+
+    <p class="note" id="stamps"></p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2025–2026 Freddy V. Grey · <span data-i18n="footer.license">Text and code: CC BY-NC-SA 4.0</span> ·
+      <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/" data-i18n="footer.book">Book</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-atlas/" data-i18n="footer.atlas">Atlas K</a></p>
+  </div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script>
+  document.querySelectorAll(".langsw button").forEach(b => b.addEventListener("click", () => K3i18n.setLang(b.dataset.lang)));
+  K3i18n.apply();
+</script>
+</body>
+</html>

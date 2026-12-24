@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolm3na Sim 2 · Decision lab for CISOs</title>
+<meta name="description" content="Interactive decision models for CISOs: control portfolio, recovery time, third-party cascades, SOC capacity and the board brief. From the Kolm3na Model (Freddy V. Grey).">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta name="theme-color" content="#0b0f14">
+<meta property="og:title" content="Kolm3na Sim 2 · Decision lab for CISOs">
+<meta property="og:description" content="Interactive decision models for CISOs: control portfolio, recovery time, third-party cascades, SOC capacity and the board brief.">
+<meta property="og:type" content="website">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kolm3na <span>Sim 2</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" aria-current="page" data-i18n="nav.home">Home</a>
+      <a href="inversion.html" data-i18n="nav.inv">Investment</a>
+      <a href="recuperacion.html" data-i18n="nav.rec">Recovery</a>
+      <a href="proveedores.html" data-i18n="nav.sup">Suppliers</a>
+      <a href="soc.html" data-i18n="nav.soc">SOC</a>
+      <a href="comite.html" data-i18n="nav.board">Board brief</a>
+      <a href="metodologia.html" data-i18n="nav.method">Methodology</a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 data-i18n="home.h1">Decision lab for CISOs</h1>
+    <p class="lead" data-i18n="home.lead">Five interactive models to take cybersecurity decisions to the board: where each dollar reduces risk the most, what an hour of downtime costs, how risk enters through a supplier, what the SOC can really answer and how to present it in five minutes.</p>
+
+    <div class="benefit">
+      <strong data-i18n="home.benefit.t">What the CISO gets</strong>
+      <ul>
+        <li data-i18n="home.benefit.1">Numbers in the language of the board: expected loss, residual risk, return per dollar and downtime.</li>
+        <li data-i18n="home.benefit.2">A defensible budget priority: which controls first, how much they reduce and what happens if they are not approved.</li>
+        <li data-i18n="home.benefit.3">A single narrative from diagnosis to decision, reproducible with the client&#39;s own parameters.</li>
+      </ul>
+    </div>
+
+    <h2 data-i18n="home.modules">Modules</h2>
+    <div class="grid">
+      <article class="card">
+        <span class="tag" data-i18n="card.inv.tag">Process 1 · Risk and investment</span>
+        <h3 data-i18n="card.inv.t">Control portfolio</h3>
+        <p data-i18n-html="card.inv.d">Baseline annual loss, catalogue of 14 controls with cost and risk reduction, optimal portfolio under budget, residual risk curve and Monte Carlo distribution (VaR 95%). <strong>Question:</strong> where does each dollar reduce risk the most?</p>
+        <a class="go" href="inversion.html" data-i18n-html="card.open">Open model →</a>
+      </article>
+      <article class="card">
+        <span class="tag" data-i18n="card.rec.tag">Process 2 · Continuity and recovery</span>
+        <h3 data-i18n="card.rec.t">Recovery time</h3>
+        <p data-i18n-html="card.rec.d">Detection, containment, restoration, backup frequency, immutability and restoration drills: what an incident costs in downtime and data, with its p95. <strong>Question:</strong> how much is each hour of outage worth, and how much does improving RTO/RPO save?</p>
+        <a class="go" href="recuperacion.html" data-i18n-html="card.open">Open model →</a>
+      </article>
+      <article class="card">
+        <span class="tag" data-i18n="card.sup.tag">Process 3 · Third-party risk</span>
+        <h3 data-i18n="card.sup.t">Supplier cascades</h3>
+        <p data-i18n-html="card.sup.d">Supplier network, critical tiers, cascade contagion and dependence of critical processes: what audits, redundancy and monitoring buy. <strong>Question:</strong> which supplier can stop the business, and what is the cheapest way to stop depending on it?</p>
+        <a class="go" href="proveedores.html" data-i18n-html="card.open">Open model →</a>
+      </article>
+      <article class="card">
+        <span class="tag" data-i18n="card.soc.tag">Process 4 · Detection and response</span>
+        <h3 data-i18n="card.soc.t">SOC capacity</h3>
+        <p data-i18n-html="card.soc.d">Queueing model (M/M/c · Erlang C) for alerts, analysts, shifts and automation: waiting time, backlog, cost per alert and the breaking point. <strong>Question:</strong> how many analysts, how much automation, and what happens with one less?</p>
+        <a class="go" href="soc.html" data-i18n-html="card.open">Open model →</a>
+      </article>
+      <article class="card">
+        <span class="tag" data-i18n="card.board.tag">Deliverable · Board</span>
+        <h3 data-i18n="card.board.t">Board brief</h3>
+        <p data-i18n-html="card.board.d">The five-minute script: exposure, where the budget works, what happens if nothing is decided, what is requested and how it will be measured. Exportable and printable. <strong>Question:</strong> how do I get the decision approved?</p>
+        <a class="go" href="comite.html" data-i18n-html="card.open">Open deliverable →</a>
+      </article>
+      <article class="card">
+        <span class="tag" data-i18n="card.serv.tag">Use in a service</span>
+        <h3 data-i18n="card.serv.t">From the model to the engagement</h3>
+        <p data-i18n-html="card.serv.d">How a consultant or an internal CISO runs the models with the client&#39;s own numbers in a 90-minute workshop and turns them into a diagnosis, a priority list and a business case.</p>
+        <a class="go" href="comite.html#servicio" data-i18n-html="card.serv.link">See the five steps →</a>
+      </article>
+    </div>
+
+    <h2 data-i18n="home.why">Why these models</h2>
+    <p data-i18n-html="home.why.p">A security budget is a bet under uncertainty: incidents are rare, losses are skewed and decisions are made with incomplete data. The models in this lab come from the same idea as chapter 3 of <em>Más Carbono, Menos Silicio</em> — the organization is a complex system and can be explored with simulations — but here each one is built around a management decision: an expected loss, a budget, an RTO, a supplier, an analyst. Every number is reproducible with the seed shown on screen; nothing is sent anywhere.</p>
+    <p data-i18n-html="home.why.p2">They do not replace an assessment: they make the CISO&#39;s reasoning explicit and auditable — assumptions are visible, formulas are published in the <a href="metodologia.html">methodology</a> and the reader can change any parameter to see how the decision moves.</p>
+
+    <h2 data-i18n="home.also.h">From the same body of work</h2>
+    <p class="note"><span data-i18n="home.also">Companion sites:</span>
+      <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/">Más Carbono, Menos Silicio</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-atlas/">Atlas K</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-sim/">Kolm3na Sim (chapter 3 simulations)</a>
+    </p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2025–2026 Freddy V. Grey · <span data-i18n="footer.license">Text and code: CC BY-NC-SA 4.0</span> ·
+      <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/" data-i18n="footer.book">Book</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-atlas/" data-i18n="footer.atlas">Atlas K</a></p>
+  </div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script>
+  document.querySelectorAll(".langsw button").forEach(b => b.addEventListener("click", () => K3i18n.setLang(b.dataset.lang)));
+  K3i18n.apply();
+</script>
+</body>
+</html>
