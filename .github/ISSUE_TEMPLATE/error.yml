@@ -1,0 +1,34 @@
+name: "🐛 Error"
+description: "Reporta un comportamiento incorrecto en una simulación o en el sitio."
+title: "[Error] "
+labels: ["error"]
+body:
+  - type: dropdown
+    id: pagina
+    attributes:
+      label: Página
+      options:
+        - Portal (index.html)
+        - Virus en la red (virus.html)
+        - Incendio en la red (fuego.html)
+        - Conciencia (awareness.html)
+        - Ciencia de redes (redes.html)
+        - Metodología (metodologia.html)
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: que_paso
+    attributes:
+      label: Qué pasó
+      description: "Describe el error y cómo reproducirlo (parámetros, semilla, navegador)."
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas que pasara
+  - type: input
+    id: semilla
+    attributes:
+      label: Semilla y valores de los controles (si aplica)

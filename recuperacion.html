@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recovery time · Kolm3na Sim 2</title>
+<meta name="description" content="What an incident costs in downtime and data: detection, containment, restoration, backup frequency, immutability and restoration drills, with p95 loss.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta name="theme-color" content="#0b0f14">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kolm3na <span>Sim 2</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="inversion.html" data-i18n="nav.inv">Investment</a>
+      <a href="recuperacion.html" aria-current="page" data-i18n="nav.rec">Recovery</a>
+      <a href="proveedores.html" data-i18n="nav.sup">Suppliers</a>
+      <a href="soc.html" data-i18n="nav.soc">SOC</a>
+      <a href="comite.html" data-i18n="nav.board">Board brief</a>
+      <a href="metodologia.html" data-i18n="nav.method">Methodology</a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 data-i18n="rec.h1">Recovery time: what every hour without the system costs</h1>
+    <p class="lead" data-i18n="rec.lead">An incident is detection + containment + restoration. When the backup is good, restoration is short and data loss is bounded by the backup interval; when it was never tested or is not immutable, the hours and the ransom add up.</p>
+
+    <div class="benefit">
+      <strong data-i18n="rec.benefit.t">Benefit for the CISO</strong>
+      <ul>
+        <li data-i18n="rec.benefit.1">Defend the backup, immutability and drill budget with the number the board understands: cost of downtime per hour and at p95.</li>
+        <li data-i18n="rec.benefit.2">Show how much the tail drops (p90/p95) when detection improves, restorations are rehearsed and backups cannot be encrypted.</li>
+        <li data-i18n="rec.benefit.3">Answer &#171;why drill if nothing happens&#187;: probability that the backup serves when it is needed and days of outage avoided.</li>
+      </ul>
+    </div>
+
+    <div class="sim">
+      <section class="panel controls" aria-label="Controls">
+        <label for="r-cost"><span data-i18n="rec.cost">Downtime cost (US$ k per hour)</span> <output id="o-cost">25</output></label>
+        <input type="range" id="r-cost" min="1" max="120" step="1" value="25">
+
+        <label for="r-mttd"><span data-i18n="rec.mttd">Detection time (hours)</span> <output id="o-mttd">8</output></label>
+        <input type="range" id="r-mttd" min="1" max="72" step="1" value="8">
+
+        <label for="r-contain"><span data-i18n="rec.contain">Containment time (hours)</span> <output id="o-contain">4</output></label>
+        <input type="range" id="r-contain" min="1" max="48" step="1" value="4">
+
+        <label for="r-restore"><span data-i18n="rec.restore">Base restoration time (hours)</span> <output id="o-restore">12</output></label>
+        <input type="range" id="r-restore" min="2" max="96" step="1" value="12">
+
+        <label for="r-rehearsal"><span data-i18n="rec.rehearsal">Restoration drills (coverage)</span> <output id="o-rehearsal">0%</output></label>
+        <input type="range" id="r-rehearsal" min="0" max="100" step="5" value="0">
+
+        <label for="r-immutable" data-i18n="rec.immutable">Immutable backups</label>
+        <select id="r-immutable">
+          <option value="0" data-i18n="rec.no">No</option>
+          <option value="1" data-i18n="rec.yes">Yes</option>
+        </select>
+
+        <label for="r-interval"><span data-i18n="rec.interval">Backup interval (hours)</span> <output id="o-interval">24</output></label>
+        <input type="range" id="r-interval" min="1" max="48" step="1" value="24">
+
+        <label for="r-ransom"><span data-i18n="rec.ransom">Ransom demand (US$ k)</span> <output id="o-ransom">600</output></label>
+        <input type="range" id="r-ransom" min="50" max="3000" step="50" value="600">
+
+        <label for="r-seed"><span data-i18n="ctrl.seed">Seed</span> <output id="o-seed">11</output></label>
+        <input type="range" id="r-seed" min="1" max="99" step="1" value="11">
+
+        <p class="preset-title small muted" data-i18n="preset.title">Scenarios</p>
+        <div class="presets">
+          <button type="button" class="btn preset" data-preset="weak" data-i18n="rec.preset.weak">No drills, no immutability</button>
+          <button type="button" class="btn preset" data-preset="solid" data-i18n="rec.preset.solid">Immutable + drills</button>
+          <button type="button" class="btn preset" data-preset="fast" data-i18n="rec.preset.fast">Fast detection (EDR/SOC)</button>
+          <button type="button" class="btn preset" data-preset="reg" data-i18n="rec.preset.reg">Regulated corporate</button>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn primary" id="btn-run" data-i18n="btn.run">Run</button>
+          <button type="button" class="btn" id="btn-csv" data-i18n="btn.csv">Download CSV</button>
+          <button type="button" class="btn" id="btn-png" data-i18n="btn.png">Download PNG</button>
+        </div>
+        <p class="status" id="status"></p>
+      </section>
+
+      <div>
+        <div class="panel chartbox">
+          <canvas id="chart-loss" role="img" aria-label="Distribution of loss per incident"></canvas>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <div class="metrics kpi">
+            <div class="metric"><span data-i18n="rec.m.mean">Mean loss per incident</span><b id="m-mean">—</b></div>
+            <div class="metric"><span data-i18n="rec.m.p95">p95 loss</span><b id="m-p95">—</b></div>
+            <div class="metric"><span data-i18n="rec.m.down">Mean downtime</span><b id="m-down">—</b></div>
+            <div class="metric"><span data-i18n="rec.m.p90d">Downtime p90</span><b id="m-p90d">—</b></div>
+            <div class="metric"><span data-i18n="rec.m.pok">Backup serves</span><b id="m-pok">—</b></div>
+            <div class="metric"><span data-i18n="rec.m.pay">Pays ransom</span><b id="m-pay">—</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 data-i18n="rec.cmp.h">Before / after: what the improvement buys</h2>
+    <p class="note" data-i18n="rec.cmp.p">«Current» is the scenario on the left. «Improved» keeps the same company and cost per hour, but assumes immutable backups, 80% drill coverage, a backup every 12 hours (or the current interval if it is shorter) and detection time cut in half (minimum 1 hour).</p>
+    <div class="tblwrap">
+      <table class="data" id="tbl-cmp">
+        <thead><tr>
+          <th scope="col" data-i18n="rec.th.metric">Metric</th>
+          <th scope="col" class="num" data-i18n="rec.th.cur">Current</th>
+          <th scope="col" class="num" data-i18n="rec.th.imp">Improved</th>
+          <th scope="col" class="num" data-i18n="rec.th.delta">Change</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h2 data-i18n="rec.how">What the model says</h2>
+    <p data-i18n-html="rec.how.p">Three levers dominate the tail of the distribution. <strong>Detection</strong> (EDR + SOC) cuts the first term of the sum and is usually the cheapest hour to buy. <strong>Rehearsals</strong> raise the probability that the backup actually restores (from 0.55 to 0.95 with full coverage) and reduce restoration time by up to 55%. <strong>Immutability</strong> removes the ransom payment and its extra day of downtime. Backup frequency controls the data lost between the last backup and the incident (RPO), valued at 15% of the downtime cost per hour.</p>
+    <p class="note" data-i18n="rec.note">Each simulation draws 3,000 incidents with seeded randomness (lognormal variability in detection, containment and restoration). Educational model: calibrate cost per hour, RTO and RPO with the client.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2025–2026 Freddy V. Grey · <span data-i18n="footer.license">Text and code: CC BY-NC-SA 4.0</span> ·
+      <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/" data-i18n="footer.book">Book</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-atlas/" data-i18n="footer.atlas">Atlas K</a></p>
+  </div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/recuperacion.js"></script>
+</body>
+</html>

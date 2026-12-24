@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control portfolio · Kolm3na Sim 2</title>
+<meta name="description" content="Which cybersecurity controls reduce expected loss the most under a budget: optimal portfolio, residual risk curve and Monte Carlo loss distribution.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta name="theme-color" content="#0b0f14">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kolm3na <span>Sim 2</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="inversion.html" aria-current="page" data-i18n="nav.inv">Investment</a>
+      <a href="recuperacion.html" data-i18n="nav.rec">Recovery</a>
+      <a href="proveedores.html" data-i18n="nav.sup">Suppliers</a>
+      <a href="soc.html" data-i18n="nav.soc">SOC</a>
+      <a href="comite.html" data-i18n="nav.board">Board brief</a>
+      <a href="metodologia.html" data-i18n="nav.method">Methodology</a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 data-i18n="inv.h1">Control portfolio: where every dollar reduces risk the most</h1>
+    <p class="lead" data-i18n="inv.lead">An annual exposure, fourteen controls with a cost and a reduction, and a budget. The model selects the combination that leaves the least residual risk and shows the distribution of losses that remains.</p>
+
+    <div class="benefit">
+      <strong data-i18n="inv.benefit.t">Benefit for the CISO</strong>
+      <ul>
+        <li data-i18n="inv.benefit.1">Justify the security budget in the board&#39;s language: expected annual loss before and after, return per dollar invested and 95% value at risk.</li>
+        <li data-i18n="inv.benefit.2">Stop negotiating control by control: show the curve of residual risk versus budget — with this amount you get here, with the next slice here.</li>
+        <li data-i18n="inv.benefit.3">Answer the hard question with a number: what do we risk if the budget is not approved?</li>
+      </ul>
+    </div>
+
+    <div class="sim">
+      <section class="panel controls" aria-label="Controls">
+        <label for="i-lambda"><span data-i18n="inv.lambda">Incidents per year (baseline)</span> <output id="o-lambda">0.80</output></label>
+        <input type="range" id="i-lambda" min="0.1" max="3" step="0.05" value="0.8">
+
+        <label for="i-loss"><span data-i18n="inv.meanloss">Average loss per incident (US$ M)</span> <output id="o-loss">2.5</output></label>
+        <input type="range" id="i-loss" min="0.2" max="12" step="0.1" value="2.5">
+
+        <label for="i-budget"><span data-i18n="inv.budget">Annual security budget (US$ k)</span> <output id="o-budget">300</output></label>
+        <input type="range" id="i-budget" min="40" max="800" step="10" value="300">
+
+        <label for="i-seed"><span data-i18n="ctrl.seed">Seed</span> <output id="o-seed">7</output></label>
+        <input type="range" id="i-seed" min="1" max="99" step="1" value="7">
+
+        <p class="preset-title small muted" data-i18n="preset.title">Scenarios</p>
+        <div class="presets">
+          <button type="button" class="btn preset" data-preset="pyme" data-i18n="inv.preset.pyme">SME</button>
+          <button type="button" class="btn preset" data-preset="mid" data-i18n="inv.preset.mid">Mid-size company</button>
+          <button type="button" class="btn preset" data-preset="large" data-i18n="inv.preset.large">Regulated corporate</button>
+          <button type="button" class="btn preset" data-preset="lean" data-i18n="inv.preset.lean">Tight budget</button>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn primary" id="btn-run" data-i18n="btn.run">Run</button>
+          <button type="button" class="btn" id="btn-csv" data-i18n="btn.csv">Download CSV</button>
+          <button type="button" class="btn" id="btn-png" data-i18n="btn.png">Download PNG</button>
+        </div>
+        <p class="status" id="status"></p>
+      </section>
+
+      <div>
+        <div class="panel chartbox">
+          <canvas id="chart-curve" role="img" aria-label="Residual risk versus budget"></canvas>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <div class="metrics kpi">
+            <div class="metric"><span data-i18n="inv.m.ale">Expected annual loss</span><b id="m-ale">—</b></div>
+            <div class="metric"><span data-i18n="inv.m.red">Annual reduction</span><b id="m-red">—</b></div>
+            <div class="metric"><span data-i18n="inv.m.resid">Residual annual loss</span><b id="m-resid">—</b></div>
+            <div class="metric"><span data-i18n="inv.m.cost">Portfolio cost</span><b id="m-cost">—</b></div>
+            <div class="metric"><span data-i18n="inv.m.ret">Return per $1</span><b id="m-ret">—</b></div>
+            <div class="metric"><span data-i18n="inv.m.v95">VaR 95% (base → residual)</span><b id="m-v95">—</b></div>
+          </div>
+        </div>
+        <div class="panel chartbox" style="margin-top:12px">
+          <canvas id="chart-exceed" role="img" aria-label="Probability of losing more than a given amount"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <h2 data-i18n="inv.t1">Selected portfolio</h2>
+    <p class="note" data-i18n="inv.t1.p">Controls are chosen jointly: reductions multiply, so the model looks for the combination that leaves the lowest residual factor under the budget (exact enumeration of the 14 controls, 16,384 combinations). The marginal reduction column adds each control in order of efficiency over the already selected set.</p>
+    <div class="tblwrap">
+      <table class="data" id="tbl-sel">
+        <thead><tr>
+          <th scope="col" data-i18n="inv.th.control">Control</th>
+          <th scope="col" class="num" data-i18n="inv.th.cost">Cost (US$/yr)</th>
+          <th scope="col" class="num" data-i18n="inv.th.dom">Domain</th>
+          <th scope="col" class="num" data-i18n="inv.th.marg">Marginal reduction</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="sel-summary"></p>
+
+    <h2 data-i18n="inv.t2">Full control catalogue</h2>
+    <div class="tblwrap">
+      <table class="data" id="tbl-all">
+        <thead><tr>
+          <th scope="col" data-i18n="inv.th.control">Control</th>
+          <th scope="col" data-i18n="inv.th.domain">Domain</th>
+          <th scope="col" class="num" data-i18n="inv.th.cost">Cost (US$/yr)</th>
+          <th scope="col" class="num" data-i18n="inv.th.r">Risk reduction</th>
+          <th scope="col" class="num" data-i18n="inv.th.in">In portfolio</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h2 data-i18n="inv.how">How to read it</h2>
+    <p data-i18n-html="inv.how.p">The <strong>curve</strong> answers the budget question: each point is the lowest expected loss achievable with that money. The flat part means more budget adds almost nothing; the steep part means there is still cheap risk left to buy. The <strong>exceedance curve</strong> translates it to the board: «with the recommended portfolio, the probability of losing more than US$ X in a year drops from A% to B%». The model assumes controls reduce the frequency of successful incidents multiplicatively and that losses are independent draws from a lognormal distribution (σ = 1.0); change the parameters and the conclusion moves with them.</p>
+    <p class="note" data-i18n="inv.note">Educational model with illustrative costs and reductions; calibrate with the client&#39;s own data before using it in a decision.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2025–2026 Freddy V. Grey · <span data-i18n="footer.license">Text and code: CC BY-NC-SA 4.0</span> ·
+      <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/" data-i18n="footer.book">Book</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-atlas/" data-i18n="footer.atlas">Atlas K</a></p>
+  </div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/inversion.js"></script>
+</body>
+</html>

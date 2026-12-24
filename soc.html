@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC capacity · Kolm3na Sim 2</title>
+<meta name="description" content="Queueing model for a security operations centre: alerts, analysts, shifts and automation. Waiting time, backlog, cost and the breaking point.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta name="theme-color" content="#0b0f14">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kolm3na <span>Sim 2</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="inversion.html" data-i18n="nav.inv">Investment</a>
+      <a href="recuperacion.html" data-i18n="nav.rec">Recovery</a>
+      <a href="proveedores.html" data-i18n="nav.sup">Suppliers</a>
+      <a href="soc.html" aria-current="page" data-i18n="nav.soc">SOC</a>
+      <a href="comite.html" data-i18n="nav.board">Board brief</a>
+      <a href="metodologia.html" data-i18n="nav.method">Methodology</a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1 data-i18n="soc.h1">SOC capacity: alerts, queues and automation</h1>
+    <p class="lead" data-i18n="soc.lead">Alerts arrive faster than humans can close them. With a queueing model (M/M/c) you can see how many analysts per shift the operation needs, when the queue explodes and what automation really buys.</p>
+
+    <div class="benefit">
+      <strong data-i18n="soc.benefit.t">Benefit for the CISO</strong>
+      <ul>
+        <li data-i18n="soc.benefit.1">Size the SOC with a model, not with a vendor claim: analysts per shift, cost per alert and waiting time.</li>
+        <li data-i18n="soc.benefit.2">Show that automation is not «to fire people» but to keep the same team away from the cliff: the same analysts with 60% of low-risk alerts automated drop waiting from hours to minutes.</li>
+        <li data-i18n="soc.benefit.3">Defend — or question — the next hire: the utilization curve shows where one more analyst stops mattering and where one less breaks the service.</li>
+      </ul>
+    </div>
+
+    <div class="sim">
+      <section class="panel controls" aria-label="Controls">
+        <label for="c-alerts"><span data-i18n="soc.alerts">Alerts per day</span> <output id="o-alerts">400</output></label>
+        <input type="range" id="c-alerts" min="50" max="2000" step="25" value="400">
+
+        <label for="c-min"><span data-i18n="soc.min">Minutes per alert</span> <output id="o-min">15</output></label>
+        <input type="range" id="c-min" min="5" max="45" step="1" value="15">
+
+        <label for="c-analysts"><span data-i18n="soc.analysts">Analysts per shift</span> <output id="o-analysts">5</output></label>
+        <input type="range" id="c-analysts" min="1" max="14" step="1" value="5">
+
+        <label for="c-shifts" data-i18n="soc.shifts">Shifts per day</label>
+        <select id="c-shifts">
+          <option value="3">3 × 8 h</option>
+          <option value="2">2 × 12 h</option>
+          <option value="1">1 (business hours)</option>
+        </select>
+
+        <label for="c-auto"><span data-i18n="soc.auto">Automated alerts (SOAR / triage)</span> <output id="o-auto">0%</output></label>
+        <input type="range" id="c-auto" min="0" max="80" step="5" value="0">
+
+        <label for="c-cost"><span data-i18n="soc.cost">Cost per analyst (US$ k/yr)</span> <output id="o-cost">60</output></label>
+        <input type="range" id="c-cost" min="20" max="150" step="5" value="60">
+
+        <p class="preset-title small muted" data-i18n="preset.title">Scenarios</p>
+        <div class="presets">
+          <button type="button" class="btn preset" data-preset="lean" data-i18n="soc.preset.lean">Lean team</button>
+          <button type="button" class="btn preset" data-preset="sized" data-i18n="soc.preset.sized">Sized team</button>
+          <button type="button" class="btn preset" data-preset="auto" data-i18n="soc.preset.auto">Automated (60%)</button>
+          <button type="button" class="btn preset" data-preset="noise" data-i18n="soc.preset.noise">Alert storm</button>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn primary" id="btn-run" data-i18n="btn.run">Run</button>
+          <button type="button" class="btn" id="btn-csv" data-i18n="btn.csv">Download CSV</button>
+          <button type="button" class="btn" id="btn-png" data-i18n="btn.png">Download PNG</button>
+        </div>
+        <p class="status" id="status"></p>
+      </section>
+
+      <div>
+        <div class="panel chartbox">
+          <canvas id="chart-analysts" role="img" aria-label="Waiting time by number of analysts per shift"></canvas>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <div class="metrics kpi">
+            <div class="metric"><span data-i18n="soc.m.rho">Utilization</span><b id="m-rho">—</b></div>
+            <div class="metric"><span data-i18n="soc.m.wait">Average wait</span><b id="m-wait">—</b></div>
+            <div class="metric"><span data-i18n="soc.m.mttr">Time to close (MTTR)</span><b id="m-mttr">—</b></div>
+            <div class="metric"><span data-i18n="soc.m.backlog">Queue in waiting</span><b id="m-backlog">—</b></div>
+            <div class="metric"><span data-i18n="soc.m.cost">Annual team cost</span><b id="m-cost">—</b></div>
+            <div class="metric"><span data-i18n="soc.m.per">Alerts per analyst/day</span><b id="m-per">—</b></div>
+          </div>
+        </div>
+        <div class="panel chartbox" style="margin-top:12px">
+          <canvas id="chart-auto" role="img" aria-label="Waiting time today versus 60% automation"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <h2 data-i18n="soc.how">How to read it</h2>
+    <p data-i18n-html="soc.how.p">The model treats alerts as arrivals to a queue served by <em>c</em> analysts on shift, each with the capacity given by the minutes per alert. When utilization (ρ) approaches 100% waiting time does not grow linearly: it grows without limit. That is why a team at 85% looks fine in the spreadsheet and collapses with 10% more alerts — the «alert storm» preset. The bars on the right compare the wait today with the wait if 60% of the alerts (those with clear triage) were closed automatically: same people, different queue. The model assumes exponential arrivals and service times (M/M/c) and 24×7 coverage; one analyst serves one alert at a time.</p>
+    <p class="note" data-i18n="soc.note">Educational model: use the client&#39;s real volumes (SIEM/EDR) and triage times, and adjust for tiered escalation (L1/L2) if needed.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2025–2026 Freddy V. Grey · <span data-i18n="footer.license">Text and code: CC BY-NC-SA 4.0</span> ·
+      <a href="https://fgreyv.github.io/mas-carbono-menos-silicio/" data-i18n="footer.book">Book</a> ·
+      <a href="https://fgreyv.github.io/kolm3na-atlas/" data-i18n="footer.atlas">Atlas K</a></p>
+  </div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/soc.js"></script>
+</body>
+</html>
